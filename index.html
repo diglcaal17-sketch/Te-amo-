@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flores Amarillas Para Ti 💛</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            transition: all 1s ease;
+        }
+
+        .section.hidden {
+            transform: translateX(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .message-section {
+            z-index: 2;
+        }
+
+        .flowers-section {
+            position: absolute;
+            top: 0;
+            left: 100%;
+            width: 100%;
+            opacity: 0;
+            transform: translateX(0);
+            transition: all 1.5s ease;
+        }
+
+        .flowers-section.show {
+            left: 0;
+            opacity: 1;
+        }
+
+        .message {
+            text-align: center;
+            max-width: 600px;
+            font-size: 18px;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 12px 40px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-amor {
+            background: linear-gradient(45deg, #FFD700, #FFA500, #FF8C00);
+            color: #000;
+            border: none;
+            padding: 18px 40px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-amor:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 215, 0, 0.7);
+        }
+
+        .bouquet-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: bouquetAppear 2s ease-out;
+        }
+
+        .bouquet {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 10px 20px rgba(255, 215, 0, 0.3));
+        }
+
+        .flowers-row {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: -15px;
+        }
+
+        .flower {
+            font-size: 45px;
+            margin: 0 -5px;
+            transform-origin: center bottom;
+            position: relative;
+            opacity: 0;
+            transform: scale(0.3) rotate(-45deg);
+            animation: flowerBloom 1.5s ease-out forwards;
+        }
+
+        .flower:nth-child(1) { animation-delay: 0.2s; }
+        .flower:nth-child(2) { animation-delay: 0.4s; }
+        .flower:nth-child(3) { animation-delay: 0.6s; }
+        .flower:nth-child(4) { animation-delay: 0.8s; }
+        .flower:nth-child(5) { animation-delay: 1.0s; }
+
+        .flower-row-1 .flower { 
+            font-size: 40px; 
+            animation-delay: 1.2s;
+        }
+        .flower-row-1 .flower:nth-child(2) { animation-delay: 1.4s; }
+        .flower-row-1 .flower:nth-child(3) { animation-delay: 1.6s; }
+
+        .flower-row-2 .flower { 
+            font-size: 48px; 
+            animation-delay: 0.8s;
+        }
+        .flower-row-2 .flower:nth-child(2) { animation-delay: 1.0s; }
+        .flower-row-2 .flower:nth-child(3) { animation-delay: 1.2s; }
+        .flower-row-2 .flower:nth-child(4) { animation-delay: 1.4s; }
+
+        .flower-row-3 .flower { 
+            font-size: 45px; 
+            animation-delay: 0.2s;
+        }
+        .flower-row-3 .flower:nth-child(2) { animation-delay: 0.4s; }
+        .flower-row-3 .flower:nth-child(3) { animation-delay: 0.6s; }
+        .flower-row-3 .flower:nth-child(4) { animation-delay: 0.8s; }
+        .flower-row-3 .flower:nth-child(5) { animation-delay: 1.0s; }
+
+        .flower-row-4 .flower { 
+            font-size: 42px; 
+            animation-delay: 0.4s;
+        }
+        .flower-row-4 .flower:nth-child(2) { animation-delay: 0.6s; }
+        .flower-row-4 .flower:nth-child(3) { animation-delay: 0.8s; }
+
+        .flower.bloomed {
+            animation: flowerFloat 3s ease-in-out infinite;
+        }
+
+        .stem {
+            width: 12px;
+            height: 120px;
+            background: linear-gradient(to bottom, #32CD32, #228B22, #006400);
+            border-radius: 6px;
+            position: relative;
+            box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            animation: stemGrow 1s ease-out 0.5s forwards;
+        }
+
+        .ribbon {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 35px;
+            opacity: 0;
+            animation: ribbonAppear 0.8s ease-out 2s forwards, ribbonSway 2s ease-in-out 2.8s infinite;
+        }
+
+        .love-message {
+            text-align: center;
+            font-size: 24px;
+            color: #FFD700;
+            margin-top: 30px;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            opacity: 0;
+            animation: messageAppear 1s ease-out 2.5s forwards, textGlow 3s ease-in-out 3.5s infinite;
+        }
+
+        @keyframes bouquetAppear {
+            0% { opacity: 0; transform: translateY(100px) scale(0.5); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes flowerBloom {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.3) rotate(-45deg); 
+            }
+            50% { 
+                opacity: 0.7; 
+                transform: scale(1.1) rotate(10deg); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) rotate(0deg); 
+            }
+        }
+
+        @keyframes flowerFloat {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            33% { transform: translateY(-8px) rotate(2deg); }
+            66% { transform: translateY(-4px) rotate(-1deg); }
+        }
+
+        @keyframes stemGrow {
+            0% { opacity: 0; height: 0; }
+            100% { opacity: 1; height: 120px; }
+        }
+
+        @keyframes ribbonAppear {
+            0% { opacity: 0; transform: translateX(-50%) scale(0); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1); }
+        }
+
+        @keyframes ribbonSway {
+            0%, 100% { transform: translateX(-50%) rotate(-5deg); }
+            50% { transform: translateX(-50%) rotate(5deg); }
+        }
+
+        @keyframes messageAppear {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+            50% { text-shadow: 0 0 30px rgba(255, 215, 0, 1), 0 0 40px rgba(255, 215, 0, 0.8); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .message {
+                font-size: 16px;
+                padding: 25px;
+                margin-bottom: 30px;
+            }
+            
+            .btn-amor {
+                font-size: 18px;
+                padding: 15px 30px;
+            }
+            
+            .flower {
+                font-size: 35px;
+            }
+            
+            .flower-row-1 .flower { font-size: 32px; }
+            .flower-row-2 .flower { font-size: 38px; }
+            .flower-row-3 .flower { font-size: 35px; }
+            .flower-row-4 .flower { font-size: 33px; }
+            
+            .stem {
+                height: 100px;
+                width: 10px;
+            }
+            
+            .love-message {
+                font-size: 20px;
+                margin-top: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message {
+                font-size: 15px;
+                padding: 20px;
+            }
+            
+            .flower {
+                font-size: 30px;
+                margin: 0 -3px;
+            }
+            
+            .flower-row-1 .flower { font-size: 28px; }
+            .flower-row-2 .flower { font-size: 32px; }
+            .flower-row-3 .flower { font-size: 30px; }
+            .flower-row-4 .flower { font-size: 29px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sección del Mensaje -->
+    <div class="section message-section" id="messageSection">
+        <div class="message">
+            <p>Hola mi amor se que aveces te hago llorar se que te hago sobrepensar se que te pongo triste, te pido perdón por todas esas cosas cariño mío 🥺 quiero hacerte feliz pa eso necesito que tú seas solo mía 🥺 y bueno ahora capaz no nos podamos ver pero tranquila ya un día nos veremos Shi 🥺 esperemos con calma y paciencia Shi 🥺 te amo y te amaré siempre mi diosa hermosa 🥺 te mando muchos besitos y estás flores amarillas para ti mi vida 🥺 mua mua mua mua mua 😙</p>
+        </div>
+        
+        <button class="btn-amor" onclick="mostrarFlores()">Presiona aquí mi amor</button>
+    </div>
+    
+    <!-- Sección de las Flores -->
+    <div class="section flowers-section" id="flowersSection">
+        <div class="bouquet-container">
+            <div class="bouquet">
+                <!-- Fila 1 - Top -->
+                <div class="flowers-row flower-row-1">
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                </div>
+                
+                <!-- Fila 2 -->
+                <div class="flowers-row flower-row-2">
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                </div>
+                
+                <!-- Fila 3 -->
+                <div class="flowers-row flower-row-3">
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                </div>
+                
+                <!-- Fila 4 - Bottom -->
+                <div class="flowers-row flower-row-4">
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                    <span class="flower">🌻</span>
+                </div>
+                
+                <!-- Tallo -->
+                <div class="stem"></div>
+                
+                <!-- Lazo -->
+                <div class="ribbon">🎀</div>
+            </div>
+            
+            <div class="love-message">Para ti, mi amor 💛</div>
+        </div>
+    </div>
+
+    <script>
+        function mostrarFlores() {
+            // Ocultar sección del mensaje
+            document.getElementById('messageSection').classList.add('hidden');
+            
+            // Mostrar sección de flores
+            setTimeout(() => {
+                document.getElementById('flowersSection').classList.add('show');
+                
+                // Agregar animación de flotación después de que florezcan
+                setTimeout(() => {
+                    const flowers = document.querySelectorAll('.flower');
+                    flowers.forEach(flower => {
+                        flower.classList.add('bloomed');
+                    });
+                }, 3000);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
